@@ -1252,6 +1252,34 @@ article.post h1 {
   overflow-wrap: break-word;
 }
 
+/* Post bodies keep real list markers; the reset above is for the home page. */
+.post-body ol,
+.post-body ul {
+  list-style-position: outside !important;
+  padding-left: 1.6rem !important;
+  margin: 1.1rem 0 !important;
+}
+
+.post-body ol {
+  list-style-type: decimal !important;
+  counter-reset: list-item 0 !important;
+}
+
+.post-body ul {
+  list-style-type: disc !important;
+}
+
+.post-body li {
+  display: list-item !important;
+  padding: 0 !important;
+  margin: 0.4rem 0 !important;
+}
+
+.post-body li::marker {
+  display: inline !important;
+  content: normal !important;
+}
+
 /* ------------------------------------------------- Markdown gap-fillers --- */
 
 .post-body blockquote {

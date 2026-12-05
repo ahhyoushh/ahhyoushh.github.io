@@ -1,0 +1,585 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "darwins-chess",
+  "elements": [
+    {
+      "id": "g0",
+      "type": "rectangle",
+      "x": 46,
+      "y": 212,
+      "width": 240,
+      "height": 126,
+      "angle": 0,
+      "strokeColor": "#334155",
+      "backgroundColor": "#f1f5f9",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "g0_txt",
+      "type": "text",
+      "x": 56,
+      "y": 224,
+      "width": 220,
+      "height": 102,
+      "text": "Gen 0: Random Init\n3 seeds \u00d7 32 genomes\nN,B,R,Q \u2248 0  |  PSTs \u2248 0",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "d1",
+      "type": "rectangle",
+      "x": 400,
+      "y": 98,
+      "width": 304,
+      "height": 104,
+      "angle": 0,
+      "strokeColor": "#ea580c",
+      "backgroundColor": "#fff7ed",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "d1_txt",
+      "type": "text",
+      "x": 410,
+      "y": 110,
+      "width": 284,
+      "height": 80,
+      "text": "Depth 1 (3 seeds \u00d7 120g)\n1-ply + qsearch \u00b7 ends MAX",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "d2",
+      "type": "rectangle",
+      "x": 400,
+      "y": 223,
+      "width": 304,
+      "height": 104,
+      "angle": 0,
+      "strokeColor": "#0284c7",
+      "backgroundColor": "#f0f9ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "d2_txt",
+      "type": "text",
+      "x": 410,
+      "y": 235,
+      "width": 284,
+      "height": 80,
+      "text": "Depth 2 (3 seeds \u00d7 120g)\n2-ply + qsearch \u00b7 ends MIN",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "d3",
+      "type": "rectangle",
+      "x": 400,
+      "y": 348,
+      "width": 304,
+      "height": 104,
+      "angle": 0,
+      "strokeColor": "#0d9488",
+      "backgroundColor": "#f0fdfa",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "d3_txt",
+      "type": "text",
+      "x": 410,
+      "y": 360,
+      "width": 284,
+      "height": 80,
+      "text": "Depth 3 (3 seeds \u00d7 120g)\n3-ply + qsearch \u00b7 ends MAX",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "sf",
+      "type": "rectangle",
+      "x": 822,
+      "y": 148,
+      "width": 310,
+      "height": 114,
+      "angle": 0,
+      "strokeColor": "#15803d",
+      "backgroundColor": "#f0fdf4",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "sf_txt",
+      "type": "text",
+      "x": 832,
+      "y": 160,
+      "width": 290,
+      "height": 90,
+      "text": "Stockfish 19 Elo Ladder\nUCI_Elo 1320\u20131900 (64g/pt)",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "bs",
+      "type": "rectangle",
+      "x": 822,
+      "y": 288,
+      "width": 310,
+      "height": 114,
+      "angle": 0,
+      "strokeColor": "#be185d",
+      "backgroundColor": "#fdf2f8",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "bs_txt",
+      "type": "text",
+      "x": 832,
+      "y": 300,
+      "width": 290,
+      "height": 90,
+      "text": "3\u00d73 Cross-Depth & eval.c\nd1, d2, d3 arenas (192g/cell)",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "loop",
+      "type": "rectangle",
+      "x": 230,
+      "y": 482,
+      "width": 644,
+      "height": 58,
+      "angle": 0,
+      "strokeColor": "#94a3b8",
+      "backgroundColor": "#ffffff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "roundness": {
+        "type": 3
+      },
+      "boundElements": [],
+      "isDeleted": false
+    },
+    {
+      "id": "loop_txt",
+      "type": "text",
+      "x": 240,
+      "y": 494,
+      "width": 624,
+      "height": 34,
+      "text": "Baseline ablation also logged | Self-play loop: 32 openings, isolated TTs \u2192 Top-25% elites \u2192 BLX + mutate",
+      "fontSize": 15,
+      "fontFamily": 1,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "strokeColor": "#1e293b",
+      "backgroundColor": "transparent",
+      "isDeleted": false
+    },
+    {
+      "id": "s0",
+      "type": "line",
+      "x": 286,
+      "y": 275,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "isDeleted": false
+    },
+    {
+      "id": "sbus",
+      "type": "line",
+      "x": 342,
+      "y": 150,
+      "width": 0,
+      "height": 250,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          250
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "isDeleted": false
+    },
+    {
+      "id": "s1",
+      "type": "arrow",
+      "x": 342,
+      "y": 150,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "isDeleted": false
+    },
+    {
+      "id": "s2",
+      "type": "arrow",
+      "x": 342,
+      "y": 275,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "isDeleted": false
+    },
+    {
+      "id": "s3",
+      "type": "arrow",
+      "x": 342,
+      "y": 400,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "isDeleted": false
+    },
+    {
+      "id": "c1",
+      "type": "line",
+      "x": 704,
+      "y": 150,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "isDeleted": false
+    },
+    {
+      "id": "c2",
+      "type": "line",
+      "x": 704,
+      "y": 275,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "isDeleted": false
+    },
+    {
+      "id": "c3",
+      "type": "line",
+      "x": 704,
+      "y": 400,
+      "width": 56,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "isDeleted": false
+    },
+    {
+      "id": "cbus",
+      "type": "line",
+      "x": 760,
+      "y": 150,
+      "width": 0,
+      "height": 250,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          250
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "isDeleted": false
+    },
+    {
+      "id": "o1",
+      "type": "arrow",
+      "x": 760,
+      "y": 205,
+      "width": 60,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "isDeleted": false
+    },
+    {
+      "id": "o2",
+      "type": "arrow",
+      "x": 760,
+      "y": 345,
+      "width": 60,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#475569",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "startArrowhead": null,
+      "endArrowhead": "arrow",
+      "isDeleted": false
+    }
+  ]
+}

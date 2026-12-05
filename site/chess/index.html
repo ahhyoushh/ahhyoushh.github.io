@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en" class="latex-light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let stored = null;
+        try {
+          stored = localStorage.getItem("theme");
+        } catch {}
+        root.className = stored === "dark" ? "latex-dark" : "latex-light";
+      })();
+    </script>
+    <script>
+      (() => {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        addEventListener("pageshow", () => {
+          if (!location.hash) scrollTo({ top: 0, left: 0, behavior: "instant" });
+        });
+      })();
+    </script>
+    <title>Can a chess engine evolve its own piece values and piece-square tables?</title>
+    <meta
+      name="description"
+      content="I wrote a chess engine in C, then tried to evolve its evaluation from scratch."
+    />
+    <meta name="author" content="Ayush Bhalerao" />
+    <link rel="canonical" href="https://ahhyoushh.github.io/chess/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Ayush Bhalerao" />
+    <meta property="og:locale" content="en_US" />
+    <meta
+      property="og:title"
+      content="Can a chess engine evolve its own piece values and piece-square tables?"
+    />
+    <meta
+      property="og:description"
+      content="I wrote a chess engine in C, then tried to evolve its evaluation from scratch."
+    />
+    <meta property="og:url" content="https://ahhyoushh.github.io/chess/" />
+    <meta property="og:image" content="https://ahhyoushh.github.io/assets/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Can a chess engine evolve its own piece values and piece-square tables?"
+    />
+    <meta property="article:published_time" content="2026-12-01" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@0xiush" />
+    <meta name="twitter:creator" content="@0xiush" />
+    <meta
+      name="twitter:title"
+      content="Can a chess engine evolve its own piece values and piece-square tables?"
+    />
+    <meta
+      name="twitter:description"
+      content="I wrote a chess engine in C, then tried to evolve its evaluation from scratch."
+    />
+    <meta name="twitter:image" content="https://ahhyoushh.github.io/assets/og.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Can a chess engine evolve its own piece values and piece-square tables?"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Can a chess engine evolve its own piece values and piece-square tables?",
+        "description": "I wrote a chess engine in C, then tried to evolve its evaluation from scratch.",
+        "image": "https://ahhyoushh.github.io/assets/og.png",
+        "url": "https://ahhyoushh.github.io/chess/",
+        "mainEntityOfPage": { "@type": "WebPage", "@id": "https://ahhyoushh.github.io/chess/" },
+        "author": {
+          "@type": "Person",
+          "name": "Ayush Bhalerao",
+          "url": "https://ahhyoushh.github.io/",
+          "sameAs": [
+            "https://github.com/ahhyoushh",
+            "https://linkedin.com/in/ayushbhalerao",
+            "https://x.com/0xiush",
+            "https://www.reddit.com/user/Few-Blueberry-1015/"
+          ]
+        },
+        "datePublished": "2026-12-01"
+      }
+    </script>
+    <link rel="stylesheet" href="../styles/latex.css" />
+    <link rel="stylesheet" href="../styles/katex.css" />
+  </head>
+  <body>
+    <script src="../scripts/theme.js" defer></script>
+    <main>
+      <div class="post-nav-bar">
+        <p class="back-link post-top-link"><a href="../blogs/">&larr; all writeups</a></p>
+        <button class="theme-toggle" type="button" data-theme-toggle>
+          <span data-theme-label>light</span>
+        </button>
+      </div>
+      <article class="post">
+        <header class="post-header" style="text-align: left">
+          <h1 style="text-align: left; font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.35rem 0">
+            Can a chess engine evolve its own piece values and piece-square tables?
+          </h1>
+          <p
+            class="post-meta"
+            style="text-align: left; justify-content: flex-start; margin: 0 0 1.25rem 0"
+          >
+            <time datetime="2026-12-01">dec 2026</time>
+          </p>
+        </header>
+        <div class="post-body">
+          <p>
+            I wrote a chess engine in C over the last few months, I took the classical approach,
+            since this was one of the projects I made to learn C and understand DSA. I kept
+            improving it on and off whenever I had time and interest, but a few things kept
+            bothering me. One was the evaluation. The textbook values I had copied from the Chess
+            Programming Wiki worked, but I didn&rsquo;t know why. Why is a bishop ten more than a
+            knight? Why is the rim penalty 50 and not 30? During this time I also moved to bangalore
+            for college and a lot of people asked me these questions when I first explained how a
+            chess engine works, it kept bothering me.
+          </p>
+          <p>
+            Around the same time I got interested in other fields, like process schedulers and
+            genetic algorithms. That made me wonder: what if I treated those weights as a genome
+            (372 free values, or 188 with file symmetry) and let self-play evolve them? Delete every
+            number in the evaluation, keep only the move generator and the search, and see what the
+            games put back. Genomes play each other, the winners breed, and a fraction mutate. GAs
+            are metaheuristics, so this was never meant to find the globally optimal solution
+            anyway.
+          </p>
+          <h2 id="what-was-actually-being-evolved">What was actually being evolved</h2>
+          <p>
+            Generation 0 is pure noise: material within ±25, table entries within ±12. Nothing in it
+            knows a queen beats a pawn. In one sample game against a depth-3 evolved genome, it
+            dropped a knight on move 3, a bishop on move 5, and a queen on move 7, and got mated in
+            22 moves. It&rsquo;s hard to watch and hard to look away from.
+          </p>
+          <p>
+            A chess engine&rsquo;s evaluation is usually a sum of material and position. Mine used
+            the usual numbers: pawn 100, knight 320, bishop 330, rook 500, queen 900, plus six 8x8
+            piece-square tables.
+          </p>
+          <pre><code>score(white) = sum over pieces: color * (material[piece] + pst[piece][square])</code></pre>
+          <p>
+            The <code>pst</code> is a
+            <a href="https://www.chessprogramming.org/Piece-Square_Tables">piece-square table</a>:
+            64 numbers per piece, one for each square. It&rsquo;s a crude way of saying
+            &ldquo;knights like the centre&rdquo; or &ldquo;the king should tuck himself away after
+            castling.&rdquo; The engine adds the table value for whatever square the piece is
+            standing on.
+          </p>
+          <p>
+            A centipawn is one hundredth of a pawn. It&rsquo;s the unit chess engines use to talk
+            about small advantages: +0.3 means &ldquo;about a third of a pawn better.&rdquo; The
+            pawn is pinned at 100 and the king at 0. That pin matters more than it sounds.
+            <a href="https://www.chessprogramming.org/Alpha-Beta">Alpha-beta</a> only compares
+            scores; it doesn&rsquo;t care whether a position is +1.0 or +100. If every weight could
+            scale freely, the engine would have no fixed unit. Pinning the pawn makes every other
+            number a centipawn value.
+          </p>
+          <p>So the genome is the whole evaluation: four material values and six tables.</p>
+          <h2 id="the-breeding-program">The breeding program</h2>
+          <p>
+            A genetic algorithm is a fancy name for a simple loop. Start with a population of random
+            guesses. Play games. Keep the guesses that did well. Breed them. Repeat.
+          </p>
+          <figure>
+            <img
+              src="../assets/chess/fig9_ga_loop.png"
+              alt="The GA loop: 32 genomes play 256 games per generation, the top 8 survive unchanged, and the other 24 are bred from tournament selection, crossover and mutation"
+            />
+            <figcaption>
+              <strong
+                >Each generation plays 256 games, keeps the top 8, and breeds the other 24.
+                <code>eval.c</code> never enters this loop.</strong
+              >
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../assets/chess/fig0_experiment_diagram.png"
+              alt="Pipeline: random Gen 0, evolved at depth 1, 2, 3 over three seeds, then measured against Stockfish 19 and eval.c"
+            />
+            <figcaption>
+              <strong
+                >Same three random starting populations (seeds 42, 43, 44) go through depth 1, 2 and
+                3. Everything is measured against Stockfish and <code>eval.c</code> at the
+                end.</strong
+              >
+            </figcaption>
+          </figure>
+          <p>
+            Mine worked like this. Each generation had 32 genomes and 32 balanced opening positions.
+            Every genome played 8 colour-swapped games as itself and got picked as the opponent in
+            about 8 more, so about 16 games per genome and 256 per generation. The top 8 were copied
+            unchanged. The other 24 came from tournament selection (pick three at random, keep the
+            best), crossover, and Gaussian mutation that shrank over time. Material mutated three
+            times as often as the square tables, because I wanted the big values to move first.
+            Games ended at mate, stalemate, the 50-move rule, repetition, or 160 plies. One run was
+            120 generations, 30,720 games, on 16 threads.
+          </p>
+          <p>
+            Sixteen games is not many. It&rsquo;s enough to separate a genome that hangs its queen
+            from one that does not, and not much else.
+          </p>
+          <p>
+            It isn&rsquo;t
+            <a href="https://en.wikipedia.org/wiki/Reinforcement_learning"
+              >reinforcement learning</a
+            >
+            either. The GA never learns which move or which weight won a game. It only sees one
+            score per genome (&ldquo;this vector got 6.5/10&rdquo;) and treats the engine as a black
+            box.
+          </p>
+          <p>Four things kept the test honest:</p>
+          <ol>
+            <li>
+              <code>eval.c</code> never reached training. I only read its weights afterwards, to see
+              how close the evolved tables got.
+            </li>
+            <li>
+              Capture ordering used fixed values (100/320/330/500/900). Random early weights would
+              otherwise wreck pruning. The move actually played was still chosen by the evolved leaf
+              scores.
+            </li>
+            <li>
+              Each colour got its own
+              <a href="https://www.chessprogramming.org/Transposition_Table">transposition table</a>
+              (a cache of positions it has already searched, 65,536 entries), cleared before every
+              game.
+            </li>
+            <li>
+              <a href="https://www.chessprogramming.org/Quiescence_Search">Quiescence search</a>,
+              the extra search that only looks at captures at the end, was capped at 10 plies. With
+              random weights a piece can be worth zero or less, and capture chains ran for minutes.
+            </li>
+          </ol>
+          <h2 id="the-first-runs-were-bad">The first runs were bad</h2>
+          <p>
+            The first two runs were seed 42: depth 1 for 200 generations (107 seconds) and depth 3
+            for 100 generations (16 minutes 46 seconds). Both used all 372 weights, uniform
+            crossover, and scored draws as 0.5.
+          </p>
+          <p>
+            The depth-1 run ended with knight 318, bishop 406, rook 387, queen 954. A bishop worth
+            more than a rook. My guess is that one ply plus captures makes an open diagonal look
+            immediately valuable and a slow rook look useless, but I did not test that. The depth-3
+            run looked saner: knight 324, bishop 322, rook 474, queen 989. It still only scored
+            26.6% (17/64) against <code>eval.c</code> at depth 3.
+          </p>
+          <p>
+            Two things were wrong. By generation 99, only 32% of depth-3 games were decisive, so
+            most of the fitness signal was draws. And the tables were noisy: the knight
+            table&rsquo;s correlation with the textbook one was 0.176, and the king table had a -93
+            on h4. Uniform crossover was part of the problem. It takes each square from either
+            parent independently, so neighbouring squares that only make sense together get
+            shuffled.
+          </p>
+          <p>I changed three things for every later run:</p>
+          <ol>
+            <li>
+              <code>--sym</code> mirrored each table along the files, so a-file equals h-file. That
+              cut the free square weights from 368 to 184. <code>eval.c</code> is mirrored the same
+              way.
+            </li>
+            <li>
+              BLX crossover (alpha 0.25) samples each child weight from the interval between the two
+              parents, widened by 25% of its span, instead of picking one parent&rsquo;s value.
+            </li>
+            <li>
+              Draws by repetition, the 50-move rule, and the 160-ply cap score 0.35 in training.
+              Stalemate stays 0.5, and evaluation matches score draws as 0.5, so the numbers stay
+              comparable.
+            </li>
+          </ol>
+          <p>I changed all three at once, so I can&rsquo;t tell you which one did the work.</p>
+          <p>
+            I also skipped CMA-ES, OpenAI-ES, and a two-stage schedule that freezes material before
+            tuning squares. None of them are GAs, and the two-stage schedule would be me injecting
+            my own chess knowledge into the process. The loop follows Brownlee&rsquo;s
+            <a href="https://algorithmafternoon.com/books/genetic_algorithm/"
+              ><em>Genetic Algorithm Afternoon</em></a
+            >.
+          </p>
+          <h2 id="nine-runs">Nine runs</h2>
+          <p>
+            With the loop fixed, I ran the actual experiment: nine runs, depths 1, 2 and 3, seeds
+            42, 43 and 44, 120 generations each. The table is the final elite from each depth,
+            averaged over the three seeds.
+          </p>
+          <table class="col-1-l col-2-r col-3-r col-4-r col-5-r col-6-r col-7-r">
+            <thead>
+              <tr>
+                <th scope="col">Training depth</th>
+                <th scope="col">Knight</th>
+                <th scope="col">Bishop</th>
+                <th scope="col">Rook</th>
+                <th scope="col">Queen</th>
+                <th scope="col">Rook/Bishop</th>
+                <th scope="col">Knight table r vs eval.c</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1</th>
+                <td style="white-space: nowrap">235 ± 30</td>
+                <td style="white-space: nowrap">278 ± 3</td>
+                <td style="white-space: nowrap">307 ± 19</td>
+                <td style="white-space: nowrap">578 ± 43</td>
+                <td style="white-space: nowrap">1.10 ± 0.07</td>
+                <td style="white-space: nowrap">+0.17 ± 0.24</td>
+              </tr>
+              <tr>
+                <th scope="row">2</th>
+                <td style="white-space: nowrap">252 ± 28</td>
+                <td style="white-space: nowrap">306 ± 23</td>
+                <td style="white-space: nowrap">422 ± 15</td>
+                <td style="white-space: nowrap">746 ± 122</td>
+                <td style="white-space: nowrap">1.39 ± 0.14</td>
+                <td style="white-space: nowrap">+0.27 ± 0.19</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td style="white-space: nowrap">239 ± 16</td>
+                <td style="white-space: nowrap">273 ± 9</td>
+                <td style="white-space: nowrap">410 ± 35</td>
+                <td style="white-space: nowrap">777 ± 106</td>
+                <td style="white-space: nowrap">1.50 ± 0.12</td>
+                <td style="white-space: nowrap">+0.44 ± 0.07</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>eval.c</code></th>
+                <td style="white-space: nowrap">320</td>
+                <td style="white-space: nowrap">330</td>
+                <td style="white-space: nowrap">500</td>
+                <td style="white-space: nowrap">900</td>
+                <td style="white-space: nowrap">1.52</td>
+                <td style="white-space: nowrap">1.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <figure>
+            <img
+              src="../assets/chess/fig6_material_by_depth.png"
+              alt="Final material values by training depth, against the textbook eval"
+            />
+            <figcaption>
+              <strong
+                >The same material numbers as a chart. The rook and queen gain the most with deeper
+                search; the minor pieces barely move.</strong
+              >
+            </figcaption>
+          </figure>
+          <p>
+            The rook and the queen are the interesting part. Between depth 1 and depth 2, the rook
+            goes from 307 to 422 and the queen from 578 to 746. The minor pieces barely move. Depth
+            3 pushes the rook/bishop ratio to 1.50, close to the textbook 1.52.
+          </p>
+          <p>
+            But I don&rsquo;t want to overclaim depth 3. The per-run ratios overlap: depth 2 gave
+            1.23, 1.46 and 1.47; depth 3 gave 1.48, 1.64 and 1.40. I&rsquo;d claim depth 1 is
+            different from the deeper runs. I wouldn&rsquo;t claim depth 2 and depth 3 are different
+            from each other. Depth 2 ends on the opponent&rsquo;s move and depth 3 on mine, and both
+            give a high rook, so it is not only about which side moves last. A depth-4 run would
+            help separate them. I haven&rsquo;t done one.
+          </p>
+          <p>
+            Two other things stood out. Every weight ended below its textbook value in absolute
+            terms; the queen was 578-777 against 900. The single-run depth-3 baseline had a queen of
+            989, so I suspect the new settings compress the values, but that is one run against
+            three. And the knight table got closer to the textbook table with every ply, while the
+            spread between seeds shrank: ±0.24, ±0.19, ±0.07. That is the cleanest trend in the
+            whole experiment.
+          </p>
+          <figure>
+            <img
+              src="../assets/chess/fig1_piece_genesis.png"
+              alt="Material weights over 120 generations at depth 1, 2 and 3, mean and SD over three seeds, with the textbook values as dashed lines"
+            />
+            <figcaption>
+              <strong
+                >The shaded bands are ±1 SD over three seeds; the dashed lines are the textbook
+                values. The rook and bishop separate as the search gets deeper.</strong
+              >
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../assets/chess/fig7_knight_correlation.png"
+              alt="Knight-table correlation with eval.c by training depth"
+            />
+            <figcaption>
+              <strong
+                >The knight table gets closer to <code>eval.c</code> with every ply, and the spread
+                between seeds shrinks.</strong
+              >
+            </figcaption>
+          </figure>
+          <h2 id="the-weights-are-fitted-to-their-search">
+            The weights are fitted to their search
+          </h2>
+          <p>
+            I also played every weight set at every depth, matched by seed, 192 games per cell. The
+            result was the part I expected least: the weights do best at the depth they were trained
+            for.
+          </p>
+          <p>
+            At depth 2, the depth-2 weights beat the depth-1 weights 65.1% ± 2.0%. At depth 3, depth
+            3 beats depth 1 60.7% ± 3.0%. Depth 1 beats depth 2 at depth 1, but only 54.7% ± 5.5%.
+          </p>
+          <p>
+            Depth 3 against depth 2 is 57.0% ± 10.8% at depth 3 and 50.0% ± 6.8% at depth 2. I
+            can&rsquo;t separate those two.
+          </p>
+          <p>
+            My reading is that the evaluation and the search are fitted to each other. The right
+            value of a rook depends on the search it sits under.
+          </p>
+          <figure>
+            <img
+              src="../assets/chess/fig4_brain_swap.png"
+              alt="Left: matched-seed matches between weights trained at different depths. Right: score against eval.c at each playing depth"
+            />
+            <figcaption>
+              <strong
+                >Left panel: score of the home-depth weights, ± SD over seeds. Right panel: score
+                against <code>eval.c</code>; the purple bars come up in the averaging
+                section.</strong
+              >
+            </figcaption>
+          </figure>
+          <h2 id="how-strong-is-it-outside-my-own-engine">
+            How strong is it outside my own engine?
+          </h2>
+          <p>
+            Numbers inside my own engine are one thing. I wanted a number I couldn&rsquo;t fudge, so
+            I played the weights against Stockfish 19 with <code>UCI_LimitStrength</code> at 1320,
+            1500, 1700 and 1900, 30 ms per move. My side always searched to a fixed depth 3, so only
+            the weights changed. That&rsquo;s 64 games per rung per genome, 192 pooled per depth.
+            The Elo is a maximum-likelihood fit over the rungs. It&rsquo;s Stockfish&rsquo;s own
+            scale at 30 ms, not a rating-list number.
+          </p>
+          <table class="col-1-l col-2-r col-3-l">
+            <thead>
+              <tr>
+                <th scope="col">Weights</th>
+                <th scope="col">Elo (depth 3 search)</th>
+                <th scope="col">Per run</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Gen 0 (random)</th>
+                <td style="white-space: nowrap">797 ± 201</td>
+                <td style="white-space: nowrap">single rung, 4.7% vs 1320</td>
+              </tr>
+              <tr>
+                <th scope="row">Depth 1, 3 seeds</th>
+                <td style="white-space: nowrap">1525 ± 12</td>
+                <td style="white-space: nowrap">1538, 1523, 1514</td>
+              </tr>
+              <tr>
+                <th scope="row">Depth 2, 3 seeds</th>
+                <td style="white-space: nowrap">1512 ± 32</td>
+                <td style="white-space: nowrap">1523, 1536, 1475</td>
+              </tr>
+              <tr>
+                <th scope="row">Depth 3, 3 seeds</th>
+                <td style="white-space: nowrap">1581 ± 24</td>
+                <td style="white-space: nowrap">1555, 1604, 1583</td>
+              </tr>
+              <tr>
+                <th scope="row">Depth 3, average of the 3</th>
+                <td style="white-space: nowrap">1607 ± 50</td>
+                <td style="white-space: nowrap"></td>
+              </tr>
+              <tr>
+                <th scope="row"><code>eval.c</code></th>
+                <td style="white-space: nowrap">1713 ± 51</td>
+                <td style="white-space: nowrap"></td>
+              </tr>
+            </tbody>
+          </table>
+          <figure>
+            <img
+              src="../assets/chess/fig3_winrate_and_sf.png"
+              alt="Left: fitted Stockfish Elo per training depth. Right: match score against each Stockfish rung"
+            />
+            <figcaption>
+              <strong
+                >The ± on the depth rows is the SD over seeds. On the random start, the average and
+                <code>eval.c</code> it is a 95% interval. Left panel dots are the individual
+                seeds.</strong
+              >
+            </figcaption>
+          </figure>
+          <p>
+            Every evolved set is more than 700 Elo above random. That&rsquo;s the headline. Depth 1
+            and depth 2 are indistinguishable, even though depth 2 gets the rook/bishop ratio right.
+            So correct-looking ratios didn&rsquo;t buy strength by themselves. Depth 3 is about
+            55-70 Elo above the other two. With three seeds and spreads of 12-32, I&rsquo;d call
+            that probably real, not proven.
+          </p>
+          <p>
+            The match against <code>eval.c</code> says the same thing. At every playing depth, the
+            score rises with training depth. At depth 3 it is 25.3%, 33.9% and 34.9% for the
+            depth-1, depth-2 and depth-3 weights. The depth-1 weights lose the most when played at
+            depth 3, which is away from their home depth.
+          </p>
+          <h2 id="the-accidental-ensemble">The accidental ensemble</h2>
+          <p>
+            Then I did something that felt almost too simple. The three depth-3 runs had scored
+            34.4%, 38.3% and 32.0% against <code>eval.c</code> at depth 3. Each run&rsquo;s tables
+            are noisy because fitness comes from about 16 games per genome per generation. So I took
+            the three final weight vectors and averaged them number by number: pawn 100, knight 254,
+            bishop 264, rook 423, queen 792.
+          </p>
+          <p>This is not an ensemble. It is one engine with one set of tables.</p>
+          <figure>
+            <img
+              src="../assets/chess/fig8_seed_average.png"
+              alt="Individual depth-3 runs against eval.c, their mean, and the three-run average"
+            />
+            <figcaption>
+              <strong
+                >The three individual runs sit around 32-38%. Averaging their weight vectors moves
+                the result to 49.2%, just under level with <code>eval.c</code>.</strong
+              >
+            </figcaption>
+          </figure>
+          <p>
+            The average scored 49.2% (31.5/64) against <code>eval.c</code> at depth 3, 46.9% at
+            depth 2 and 41.4% at depth 1, and 1607 on the Stockfish scale. From the starting
+            position against <code>eval.c</code>, it opened
+            <code>1. Nc3 Nc6 2. Nf3 Nf6 3. d4 d5 4. Bg5 Bf5</code>, put a knight on e5, castled
+            kingside on move 10, and held level into the late middlegame before dropping an exchange
+            on move 30.
+          </p>
+          <p>
+            The tables also looked more like the textbook ones. Correlation with
+            <code>eval.c</code>: knight +0.625 (up from 0.44 for a single run), bishop +0.434, queen
+            +0.266, pawn +0.234, rook +0.225, king -0.137. The knight table has d5/e5 at +38, c3-f3
+            at +20, and a rim average of -8.8. On the king&rsquo;s back rank, b1/g1 are +18 and
+            d1/e1 are -5. That is the castled-king shape <code>eval.c</code> has too (+30 and 0).
+          </p>
+          <figure>
+            <img
+              src="../assets/chess/fig2a_pst_pawns_minors.png"
+              alt="Pawn, knight and bishop tables: random start, single depth 3 baseline, three-run average, eval.c"
+            />
+            <figcaption>
+              <strong
+                >Columns left to right: random start, the single-run depth-3 baseline, the three-run
+                average, <code>eval.c</code>. Look at the knight row. The baseline is scattered; the
+                average has the same centre shape as <code>eval.c</code>.</strong
+              >
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../assets/chess/fig2b_pst_majors_king.png"
+              alt="Rook, queen and king tables, same four columns"
+            />
+            <figcaption>
+              <strong
+                >Same layout. Look at the king row: <code>eval.c</code> has -50 in the centre, the
+                average does not.</strong
+              >
+            </figcaption>
+          </figure>
+          <p>
+            Before I ran it, I expected something around 36-38%, near the best single seed. Seeing
+            49.2% come back from averaging weights surprised me. It&rsquo;s also the number I trust
+            least until I replay it with more games.
+          </p>
+          <p>
+            My guess at why it works: the errors in each run&rsquo;s squares are independent, and
+            the structure repeats. Averaging keeps the structure and cancels some of the noise. It
+            only makes sense because every run pins the pawn at 100 and uses the same file mirror,
+            so all the vectors share one unit and one layout. I haven&rsquo;t tested any of that.
+          </p>
+          <p>
+            How much to trust it? 64 games gives a standard error of about 6 points. 49.2% is
+            roughly two standard errors above the 34.9% single-run average. I only built an average
+            at depth 3, so there is no depth-1 or depth-2 control. And there is a conflict I
+            can&rsquo;t resolve: 49% against <code>eval.c</code> suggests the two are level, but the
+            Stockfish ladder puts the average about 106 Elo behind, each with ±50. Either could be
+            noise. One possible reason is that evolved weights match <code>eval.c</code>&rsquo;s
+            style better than Stockfish&rsquo;s. I haven&rsquo;t checked.
+          </p>
+          <h2 id="what-it-didnt-learn">What it didn&rsquo;t learn</h2>
+          <p>
+            What the GA missed is just as interesting. I took one depth-3 run, <code>d3_s42</code>,
+            and played it against <code>eval.c</code> at depth 3, 64 games, swapping in pieces of
+            the textbook eval:
+          </p>
+          <pre><code>d3_s42 as evolved                       34.4%
+  + eval.c material                     32.8%
+  + eval.c pawn table                   36.7%
+  + eval.c king table                   39.8%
+eval.c material, no tables at all       19.5%   (12.5/64)</code></pre>
+          <p>
+            Swapping in the textbook material barely moves the result, which is inside the noise at
+            64 games. Textbook material with no tables scores 19.5%. The tables are where the
+            strength is.
+          </p>
+          <p>
+            The two tables that help most when swapped in are the king (+5.5 points) and the pawn
+            (+2.3). In the average, the pawn table has almost nothing on ranks 6 and 7, where
+            <code>eval.c</code> gives +50 on rank 7. It does penalise the d and e pawns on their
+            starting squares (-32 against -20 in <code>eval.c</code>). And the king gets +10 on
+            d5/e5 (+11 on d6/e6) where <code>eval.c</code> has -50.
+          </p>
+          <p>
+            My guesses, both untested: a single king table has to serve both the castled middlegame
+            and the centralised endgame, and 160-ply games rarely reach a promotion, so there is
+            little signal for advanced pawns. A tapered pair of middlegame and endgame tables is the
+            obvious next experiment.
+          </p>
+          <h2 id="compute-and-where-it-stops">Compute, and where it stops</h2>
+          <p>
+            Compute is the other limit. The nine runs together took 78.4 minutes of wall time on 16
+            threads: 75 seconds on average at depth 1, 4.0 minutes at depth 2, 20.9 minutes at depth
+            3. Nodes from the start position go 40, 256, 1,054, 5,042, 50,465 and 223,335 for depth
+            1 to 6. Scaling the measured 100-generation times, 100 generations would take about 83
+            minutes at depth 4 and about 14 hours at depth 5. Those two are projections, not runs.
+          </p>
+          <figure>
+            <img
+              src="../assets/chess/fig5_depth_scaling.png"
+              alt="Left: nodes searched from the start position by depth. Right: wall time for 100 generations, depth 4 and 5 projected"
+            />
+            <figcaption>
+              <strong
+                >Left is nodes from the start position. Right is wall time for 100 generations on 16
+                threads. The two hatched bars are projections.</strong
+              >
+            </figcaption>
+          </figure>
+          <h2 id="what-im-not-sure-about">What I&rsquo;m not sure about</h2>
+          <p>
+            I knew from the wiki that
+            <a href="https://www.chessprogramming.org/Texel%27s_Tuning_Method">Texel tuning</a>
+            would have been cheaper and better: take a pile of positions with known results, do
+            gradient descent on the evaluation error, done. But I wanted to watch the thing evolve,
+            and a
+            <a href="https://algorithmafternoon.com/books/genetic_algorithm/">genetic algorithm</a>
+            seemed very interesting to watch.
+          </p>
+          <p>
+            Three seeds per depth is thin. Spreads are 12-35 Elo, so I treat smaller differences as
+            noise. The Elo is Stockfish&rsquo;s <code>UCI_Elo</code> at 30 ms with my side at a
+            fixed depth 3; the depth-1 and depth-2 weights are measured away from their training
+            depth. Most cells are 64 games. The random start is anchored by one rung (797 ± 201), so
+            I don&rsquo;t quote a &ldquo;percent of the gap closed.&rdquo;
+          </p>
+          <p>
+            One more thing, because it matters for reproducing this: two of the evaluation opening
+            positions were invalid, one with 9 white pawns and one with 3 white bishops. I found
+            them by running Stockfish <code>perft 1</code> and counting pieces on every FEN. All 32
+            training openings were fine. Every Stockfish run, all 9 depth-horizon runs, the 3-seed
+            average, and the baseline match against <code>eval.c</code> at depth 3 (17.0/64, 26.6%)
+            were verified on the fixed openings. Only the in-run log columns inside the two earliest
+            single-seed CSV files ran before that check.
+          </p>
+          <h2 id="did-it-work">Did it work?</h2>
+          <p>
+            Partly. From random noise it rebuilt a recognisable evaluation: a rook worth clearly
+            more than a bishop once the search is deep enough, knights that want the centre, a king
+            that wants to castle, and around 1500-1600 Elo on the Stockfish scale, without any chess
+            data. It didn&rsquo;t reach my hand-written one. The one average that came close is the
+            result I&rsquo;d most like to replay with more games before believing it.
+          </p>
+          <hr />
+          <p>
+            <em
+              >Code and runs are available on
+              <a href="https://github.com/ahhyoushh/darwins-chess">GitHub</a>.</em
+            >
+          </p>
+          <h2 id="references">References</h2>
+          <ul>
+            <li>
+              Jason Brownlee,
+              <a href="https://algorithmafternoon.com/books/genetic_algorithm/"
+                ><em>Genetic Algorithm Afternoon</em></a
+              >
+            </li>
+            <li><a href="https://www.chessprogramming.org/">Chess Programming Wiki</a></li>
+          </ul>
+        </div>
+      </article>
+      <p class="back-link"><a href="../blogs/">&larr; all writeups</a></p>
+      <script src="../scripts/code-blocks.js" defer></script>
+    </main>
+    <footer class="site-footer"><p>&copy; 2026 ayush bhalerao</p></footer>
+    <script
+      data-goatcounter="https://ayush.goatcounter.com/count"
+      async
+      src="//gc.zgo.at/count.js"
+    ></script>
+  </body>
+</html>
