@@ -28,17 +28,13 @@ Generation 0 is pure noise: material within ±25, table entries within ±12. Not
 
 A genetic algorithm is a fancy name for a simple loop. Start with a population of random guesses. Play games. Keep the guesses that did well. Breed them. Repeat.
 
-Mine worked like this. Each generation had 32 genomes and 32 balanced opening positions. Every genome played 8 colour-swapped games as itself and got picked as the opponent in about 8 more, so about 16 games per genome and 256 per generation. The top 8 were copied unchanged. The other 24 came from tournament selection (pick three at random, keep the best), crossover, and Gaussian mutation that shrank over time. Material mutated three times as often as the square tables, because I wanted the big values to move first. Games ended at mate, stalemate, the 50-move rule, repetition, or 160 plies. One run was 120 generations, 30,720 games, on 16 threads.
+![Excalidraw diagram of the experiment: Gen 0 starts with 32 random genomes across three seeds (42, 43, 44) and runs 120 generations at depth 1, 2, and 3; eval.c stays outside training](../assets/chess/fig0_experiment_diagram.png)
+
+**Three random starts (seeds 42, 43, 44) run 120 generations at depths 1, 2, and 3; `eval.c` stays outside the loop and is only used at the end.**
+
+Each of the 32 genomes initiated 8 colour-swapped games across 32 balanced opening positions (and got picked as the opponent in about 8 more, roughly 16 games each and 256 per generation). The top 8 elites survived unchanged while the other 24 came from 3-way tournament selection, crossover, and annealed Gaussian mutation. Material mutated three times as often as the square tables, because I wanted the big values to move first. Games ended at mate, stalemate, the 50-move rule, repetition, or 160 plies, totaling 30,720 games per 120-generation run on 16 threads.
 
 Sixteen games is not many. It's enough to separate a genome that hangs its queen from one that does not, and not much else.
-
-![The GA loop: 32 genomes play 256 games per generation, the top 8 survive unchanged, and the other 24 are bred from tournament selection, crossover and mutation](https://ahhyoushh.github.io/assets/darwins-chess/fig9_ga_loop.png)
-
-**Each generation plays 256 games, keeps the top 8, and breeds the other 24. `eval.c` never enters this loop.**
-
-![Pipeline: random Gen 0, evolved at depth 1, 2, 3 over three seeds, then measured against Stockfish 19 and eval.c](https://ahhyoushh.github.io/assets/darwins-chess/fig0_experiment_diagram.png)
-
-**Same three random starting populations (seeds 42, 43, 44) go through depth 1, 2 and 3. Everything is measured against Stockfish and `eval.c` at the end.**
 
 It isn't [reinforcement learning](https://en.wikipedia.org/wiki/Reinforcement_learning) either. The GA never learns which move or which weight won a game. It only sees one score per genome ("this vector got 6.5/10") and treats the engine as a black box.
 
@@ -78,21 +74,17 @@ With the loop fixed, I ran the actual experiment: nine runs, depths 1, 2 and 3, 
 | 3 | 239 ± 16 | 273 ± 9 | 410 ± 35 | 777 ± 106 | 1.50 ± 0.12 | +0.44 ± 0.07 |
 | `eval.c` | 320 | 330 | 500 | 900 | 1.52 | 1.00 |
 
-![Final material values by training depth, against the textbook eval](https://ahhyoushh.github.io/assets/darwins-chess/fig6_material_by_depth.png)
-
-**The same material numbers as a chart. The rook and queen gain the most with deeper search; the minor pieces barely move.**
-
 The rook and the queen are the interesting part. Between depth 1 and depth 2, the rook goes from 307 to 422 and the queen from 578 to 746. The minor pieces barely move. Depth 3 pushes the rook/bishop ratio to 1.50, close to the textbook 1.52.
 
 But I don't want to overclaim depth 3. The per-run ratios overlap: depth 2 gave 1.23, 1.46 and 1.47; depth 3 gave 1.48, 1.64 and 1.40. I'd claim depth 1 is different from the deeper runs. I wouldn't claim depth 2 and depth 3 are different from each other. Depth 2 ends on the opponent's move and depth 3 on mine, and both give a high rook, so it is not only about which side moves last. A depth-4 run would help separate them. I haven't done one.
 
 Two other things stood out. Every weight ended below its textbook value in absolute terms; the queen was 578-777 against 900. The single-run depth-3 baseline had a queen of 989, so I suspect the new settings compress the values, but that is one run against three. And the knight table got closer to the textbook table with every ply, while the spread between seeds shrank: ±0.24, ±0.19, ±0.07. That is the cleanest trend in the whole experiment.
 
-![Material weights over 120 generations at depth 1, 2 and 3, mean and SD over three seeds, with the textbook values as dashed lines](https://ahhyoushh.github.io/assets/darwins-chess/fig1_piece_genesis.png)
+![Material weights over 120 generations at depth 1, 2 and 3, mean and SD over three seeds, with the textbook values as dashed lines](../assets/chess/fig1_piece_genesis.png)
 
-**The shaded bands are ±1 SD over three seeds; the dashed lines are the textbook values. The rook and bishop separate as the search gets deeper.**
+**Mean ± 1 SD over three seeds; dashed lines mark the textbook `eval.c` values. The rook and bishop separate as the search gets deeper.**
 
-![Knight-table correlation with eval.c by training depth](https://ahhyoushh.github.io/assets/darwins-chess/fig7_knight_correlation.png)
+![Knight-table correlation with eval.c by training depth](../assets/chess/fig7_knight_correlation.png)
 
 **The knight table gets closer to `eval.c` with every ply, and the spread between seeds shrinks.**
 
@@ -106,7 +98,7 @@ Depth 3 against depth 2 is 57.0% ± 10.8% at depth 3 and 50.0% ± 6.8% at depth 
 
 My reading is that the evaluation and the search are fitted to each other. The right value of a rook depends on the search it sits under.
 
-![Left: matched-seed matches between weights trained at different depths. Right: score against eval.c at each playing depth](https://ahhyoushh.github.io/assets/darwins-chess/fig4_brain_swap.png)
+![Left: matched-seed matches between weights trained at different depths. Right: score against eval.c at each playing depth](../assets/chess/fig4_brain_swap.png)
 
 **Left panel: score of the home-depth weights, ± SD over seeds. Right panel: score against `eval.c`; the purple bars come up in the averaging section.**
 
@@ -123,7 +115,7 @@ Numbers inside my own engine are one thing. I wanted a number I couldn't fudge, 
 | Depth 3, average of the 3 | 1607 ± 50 | |
 | `eval.c` | 1713 ± 51 | |
 
-![Left: fitted Stockfish Elo per training depth. Right: match score against each Stockfish rung](https://ahhyoushh.github.io/assets/darwins-chess/fig3_winrate_and_sf.png)
+![Left: fitted Stockfish Elo per training depth. Right: match score against each Stockfish rung](../assets/chess/fig3_winrate_and_sf.png)
 
 **The ± on the depth rows is the SD over seeds. On the random start, the average and `eval.c` it is a 95% interval. Left panel dots are the individual seeds.**
 
@@ -137,7 +129,7 @@ Then I did something that felt almost too simple. The three depth-3 runs had sco
 
 This is not an ensemble. It is one engine with one set of tables.
 
-![Individual depth-3 runs against eval.c, their mean, and the three-run average](https://ahhyoushh.github.io/assets/darwins-chess/fig8_seed_average.png)
+![Individual depth-3 runs against eval.c, their mean, and the three-run average](../assets/chess/fig8_seed_average.png)
 
 **The three individual runs sit around 32-38%. Averaging their weight vectors moves the result to 49.2%, just under level with `eval.c`.**
 
@@ -145,11 +137,11 @@ The average scored 49.2% (31.5/64) against `eval.c` at depth 3, 46.9% at depth 2
 
 The tables also looked more like the textbook ones. Correlation with `eval.c`: knight +0.625 (up from 0.44 for a single run), bishop +0.434, queen +0.266, pawn +0.234, rook +0.225, king -0.137. The knight table has d5/e5 at +38, c3-f3 at +20, and a rim average of -8.8. On the king's back rank, b1/g1 are +18 and d1/e1 are -5. That is the castled-king shape `eval.c` has too (+30 and 0).
 
-![Pawn, knight and bishop tables: random start, single depth 3 baseline, three-run average, eval.c](https://ahhyoushh.github.io/assets/darwins-chess/fig2a_pst_pawns_minors.png)
+![Pawn, knight and bishop tables: random start, single depth 3 baseline, three-run average, eval.c](../assets/chess/fig2a_pst_pawns_minors.png)
 
 **Columns left to right: random start, the single-run depth-3 baseline, the three-run average, `eval.c`. Look at the knight row. The baseline is scattered; the average has the same centre shape as `eval.c`.**
 
-![Rook, queen and king tables, same four columns](https://ahhyoushh.github.io/assets/darwins-chess/fig2b_pst_majors_king.png)
+![Rook, queen and king tables, same four columns](../assets/chess/fig2b_pst_majors_king.png)
 
 **Same layout. Look at the king row: `eval.c` has -50 in the centre, the average does not.**
 
@@ -181,9 +173,9 @@ My guesses, both untested: a single king table has to serve both the castled mid
 
 Compute is the other limit. The nine runs together took 78.4 minutes of wall time on 16 threads: 75 seconds on average at depth 1, 4.0 minutes at depth 2, 20.9 minutes at depth 3. Nodes from the start position go 40, 256, 1,054, 5,042, 50,465 and 223,335 for depth 1 to 6. Scaling the measured 100-generation times, 100 generations would take about 83 minutes at depth 4 and about 14 hours at depth 5. Those two are projections, not runs.
 
-![Left: nodes searched from the start position by depth. Right: wall time for 100 generations, depth 4 and 5 projected](https://ahhyoushh.github.io/assets/darwins-chess/fig5_depth_scaling.png)
+![Left: nodes searched from the start position by depth. Right: wall time for 100 generations, depth 4 and 5 projected](../assets/chess/fig5_depth_scaling.png)
 
-**Left is nodes from the start position. Right is wall time for 100 generations on 16 threads. The two hatched bars are projections.**
+**Left: nodes from the start position. Right: wall time normalized to 100 generations on 16 threads (120-gen runs take 1.2× as long); cross-hatched dashed bars are projections.**
 
 ## What I'm not sure about
 

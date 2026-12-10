@@ -77,6 +77,11 @@
     </script>
     <link rel="stylesheet" href="../styles/latex.css" />
     <link rel="stylesheet" href="../styles/katex.css" />
+    <style>
+      html.latex-dark .post-body img {
+        filter: invert(0.94) hue-rotate(180deg);
+      }
+    </style>
   </head>
   <body>
     <script src="../scripts/theme.js" defer></script>
@@ -157,38 +162,24 @@
           </p>
           <figure>
             <img
-              src="../assets/chess/fig9_ga_loop.png"
-              alt="The GA loop: 32 genomes play 256 games per generation, the top 8 survive unchanged, and the other 24 are bred from tournament selection, crossover and mutation"
-            />
-            <figcaption>
-              <strong
-                >Each generation plays 256 games, keeps the top 8, and breeds the other 24.
-                <code>eval.c</code> never enters this loop.</strong
-              >
-            </figcaption>
-          </figure>
-          <figure>
-            <img
               src="../assets/chess/fig0_experiment_diagram.png"
-              alt="Pipeline: random Gen 0, evolved at depth 1, 2, 3 over three seeds, then measured against Stockfish 19 and eval.c"
+              alt="Excalidraw diagram of the experiment: Gen 0 starts with 32 random genomes across three seeds (42, 43, 44) and runs 120 generations at depth 1, 2, and 3; inside each generation, 256 games are ranked and the top 8 keep while 24 are bred; eval.c stays outside training and only enters at evaluation alongside Stockfish 19 and the 3x3 cross-depth swap."
             />
             <figcaption>
               <strong
-                >Same three random starting populations (seeds 42, 43, 44) go through depth 1, 2 and
-                3. Everything is measured against Stockfish and <code>eval.c</code> at the
-                end.</strong
+                >Three random starts (seeds 42, 43, 44) run 120 generations at depths 1, 2, and 3;
+                <code>eval.c</code> stays outside the loop and is only used at the end.</strong
               >
             </figcaption>
           </figure>
           <p>
-            Mine worked like this. Each generation had 32 genomes and 32 balanced opening positions.
-            Every genome played 8 colour-swapped games as itself and got picked as the opponent in
-            about 8 more, so about 16 games per genome and 256 per generation. The top 8 were copied
-            unchanged. The other 24 came from tournament selection (pick three at random, keep the
-            best), crossover, and Gaussian mutation that shrank over time. Material mutated three
-            times as often as the square tables, because I wanted the big values to move first.
-            Games ended at mate, stalemate, the 50-move rule, repetition, or 160 plies. One run was
-            120 generations, 30,720 games, on 16 threads.
+            Each of the 32 genomes initiated 8 colour-swapped games across 32 balanced opening
+            positions (and got picked as the opponent in about 8 more, roughly 16 games each and
+            256 per generation). The top 8 elites survived unchanged while the other 24 came from
+            3-way tournament selection, crossover, and annealed Gaussian mutation. Material mutated
+            three times as often as the square tables, because I wanted the big values to move
+            first. Games ended at mate, stalemate, the 50-move rule, repetition, or 160 plies,
+            totaling 30,720 games per 120-generation run on 16 threads.
           </p>
           <p>
             Sixteen games is not many. It&rsquo;s enough to separate a genome that hangs its queen
@@ -330,18 +321,6 @@
               </tr>
             </tbody>
           </table>
-          <figure>
-            <img
-              src="../assets/chess/fig6_material_by_depth.png"
-              alt="Final material values by training depth, against the textbook eval"
-            />
-            <figcaption>
-              <strong
-                >The same material numbers as a chart. The rook and queen gain the most with deeper
-                search; the minor pieces barely move.</strong
-              >
-            </figcaption>
-          </figure>
           <p>
             The rook and the queen are the interesting part. Between depth 1 and depth 2, the rook
             goes from 307 to 422 and the queen from 578 to 746. The minor pieces barely move. Depth
@@ -370,7 +349,7 @@
             />
             <figcaption>
               <strong
-                >The shaded bands are ±1 SD over three seeds; the dashed lines are the textbook
+                >Mean ± 1 SD over three seeds; dashed lines mark the textbook <code>eval.c</code>
                 values. The rook and bishop separate as the search gets deeper.</strong
               >
             </figcaption>
@@ -623,8 +602,9 @@ eval.c material, no tables at all       19.5%   (12.5/64)</code></pre>
             />
             <figcaption>
               <strong
-                >Left is nodes from the start position. Right is wall time for 100 generations on 16
-                threads. The two hatched bars are projections.</strong
+                >Left: nodes from the start position. Right: wall time normalized to 100 generations
+                on 16 threads (120-gen runs take 1.2× as long); cross-hatched dashed bars are
+                projections.</strong
               >
             </figcaption>
           </figure>
